@@ -1,0 +1,17 @@
+# Output files
+output/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# Temp
+*.tmp
+.~*
+
+# Old archival materials (not part of the tool)
+之前的归档材料/
