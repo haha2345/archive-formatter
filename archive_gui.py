@@ -126,6 +126,17 @@ h1{color:#fff;font-size:21px;text-align:center;margin-bottom:4px}
         <div class="section-title">各分项小数位数</div>
         <div class="dec-grid" id="decGrid"></div>
 
+        <div class="section-title">日期格式</div>
+        <div class="pr">
+            <label>考勤日期</label>
+            <select id="dateFmt">
+                <option value="MM.dd" selected>MM.dd（如01.08）</option>
+                <option value="MM/dd">MM/dd（如01/08）</option>
+                <option value="MM-dd">MM-dd（如01-08）</option>
+                <option value="M.d">M.d（如1.8）</option>
+            </select>
+        </div>
+
         <div class="section-title">出勤符号</div>
         <div class="sym-grid">
             <div class="sym-item"><label>病假</label>
@@ -231,6 +242,7 @@ async function runProcess(){
     fd.append('sym_sick',gSym('ss','ssc'));
     fd.append('sym_personal',gSym('sp','spc'));
     fd.append('sym_public',gSym('su','suc'));
+    fd.append('date_fmt',document.getElementById('dateFmt').value);
     try{
         addLog('上传文件中...');
         const r=await fetch('/process',{method:'POST',body:fd});
@@ -355,7 +367,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             # 默认小数位数取 decimal_map 中的最大值，或2
             default_dp = max(decimal_map.values()) if decimal_map else 2
-            result = process(assessment_path, support_path, output_dir, default_dp, att_map, decimal_map)
+            date_fmt = params.get('date_fmt', 'MM.dd')
+            result = process(assessment_path, support_path, output_dir, default_dp, att_map, decimal_map, date_fmt)
             sys.stdout = old
             self._json({'success': True, 'logs': logs, 'output_path': result})
         except Exception as e:

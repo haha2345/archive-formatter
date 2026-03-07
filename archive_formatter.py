@@ -221,14 +221,29 @@ def standardize_attendance(val, att_map=None):
     return val
 
 
+def _format_date(val, fmt='MM.dd'):
+    """将日期字符串转为指定格式"""
+    # 先统一分隔符为 .
+    normalized = val.replace('/', '.').replace('-', '.')
+    parts = normalized.split('.')
+    if len(parts) == 2:
+        mm, dd = parts
+        if fmt == 'M.d':
+            return f'{int(mm)}.{int(dd)}'
+        sep = '.' if 'MM.dd' in fmt else ('/' if '/' in fmt else '-')
+        return f'{mm.zfill(2)}{sep}{dd.zfill(2)}'
+    return val
+
+
 # ============================================================
 # 过程性考核解析
 # ============================================================
 
-def parse_assessment(filepath, att_map=None):
+def parse_assessment(filepath, att_map=None, date_fmt='MM.dd'):
     """
     解析旧过程性考核 .xls 文件
     返回：包含所有页面数据的列表
+    date_fmt: 日期格式 'MM.dd' / 'MM/dd' / 'MM-dd' / 'M.d'
     """
     if att_map is None:
         att_map = ATTENDANCE_MAP_DEFAULT
@@ -361,8 +376,8 @@ def parse_assessment(filepath, att_map=None):
                 for c in range(5, score_start):
                     v = sheet.cell(r, c).value
                     if v != '':
-                        # 日期格式统一为 MM.dd
-                        v = str(v).replace('/', '.').replace('-', '.')
+                        # 统一日期格式
+                        v = _format_date(str(v), date_fmt)
                         dates.append((c, v))
                 current_page['date_labels'] = dates
 
@@ -732,7 +747,7 @@ def write_support_sheet(ws, sheet_info, course_info, styles, decimal_places=2):
 # 主处理流程
 # ============================================================
 
-def process(assessment_path, support_path, output_dir, decimal_places=2, att_map=None, decimal_map=None):
+def process(assessment_path, support_path, output_dir, decimal_places=2, att_map=None, decimal_map=None, date_fmt='MM.dd'):
     """
     主处理函数
     decimal_map: dict mapping score item index to decimal places
@@ -743,7 +758,7 @@ def process(assessment_path, support_path, output_dir, decimal_places=2, att_map
 
     # 1. 解析过程性考核
     print('[1/4] 解析过程性考核文件...')
-    pages = parse_assessment(assessment_path, att_map)
+    pages = parse_assessment(assessment_path, att_map, date_fmt)
     print(f'  → 共 {len(pages)} 页, {sum(len(p["students"]) for p in pages)} 名学生')
 
     # 2. 解析支撑材料
