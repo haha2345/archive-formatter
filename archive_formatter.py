@@ -361,6 +361,8 @@ def parse_assessment(filepath, att_map=None):
                 for c in range(5, score_start):
                     v = sheet.cell(r, c).value
                     if v != '':
+                        # 日期格式统一为 MM.dd
+                        v = str(v).replace('/', '.').replace('-', '.')
                         dates.append((c, v))
                 current_page['date_labels'] = dates
 
